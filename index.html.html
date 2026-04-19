@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>South Street Kitchen</title>
+
+<style>
+
+body{
+font-family:Arial;
+margin:0;
+background:#f4f4f4;
+}
+
+/* banner */
+
+.banner img{
+width:100%;
+height:250px;
+object-fit:cover;
+}
+
+/* header */
+
+.header{
+display:flex;
+align-items:center;
+justify-content:space-between;
+padding:15px 40px;
+background:white;
+box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+.logo{
+font-size:36px;
+font-weight:bold;
+color:#ff5a00;
+}
+
+.search input{
+padding:8px;
+width:250px;
+border-radius:6px;
+border:1px solid #ccc;
+}
+
+/* restaurant info */
+
+.info{
+text-align:center;
+padding:10px;
+background:white;
+}
+
+/* category tabs */
+
+.categories{
+display:flex;
+gap:10px;
+padding:10px;
+background:white;
+justify-content:center;
+}
+
+.categories button{
+background:#ff5a00;
+color:white;
+border:none;
+padding:8px 14px;
+border-radius:6px;
+cursor:pointer;
+}
+
+/* menu */
+
+.container{
+padding:20px;
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:15px;
+width:70%;
+}
+
+.card{
+background:white;
+border-radius:10px;
+overflow:hidden;
+box-shadow:0 3px 10px rgba(0,0,0,0.15);
+}
+
+.card img{
+width:100%;
+height:180px;
+object-fit:cover;
+}
+
+.card-body{
+padding:10px;
+}
+
+.food{
+font-weight:bold;
+}
+
+.price{
+color:#ff5a00;
+margin:5px 0;
+}
+
+.controls button{
+background:#ff5a00;
+color:white;
+border:none;
+padding:6px 10px;
+border-radius:6px;
+cursor:pointer;
+}
+
+/* cart */
+
+.cart{
+display:none;
+position:fixed;
+right:20px;
+top:120px;
+width:300px;
+background:white;
+padding:15px;
+box-shadow:0 3px 10px rgba(0,0,0,0.3);
+border-radius:10px;
+}
+
+.order-list{
+font-size:14px;
+margin:10px 0;
+}
+
+/* view cart button */
+
+.view-cart{
+position:fixed;
+bottom:20px;
+right:20px;
+background:#ff5a00;
+color:white;
+padding:12px 18px;
+border-radius:30px;
+font-weight:bold;
+cursor:pointer;
+box-shadow:0 4px 10px rgba(0,0,0,0.3);
+z-index:1000;
+}
+
+/* popup */
+
+.popup{
+display:none;
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.5);
+justify-content:center;
+align-items:center;
+}
+
+.popup-box{
+background:white;
+padding:20px;
+border-radius:10px;
+width:300px;
+text-align:center;
+}
+
+/* mobile */
+
+@media(max-width:768px){
+
+.container{
+grid-template-columns:repeat(2,1fr);
+width:100%;
+}
+
+.cart{
+bottom:0;
+top:auto;
+width:100%;
+right:0;
+border-radius:0;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="banner">
+<img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836">
+</div>
+
+<div class="header">
+
+<div class="logo">South Street Kitchen</div>
+
+<div class="search">
+<input type="text" id="search" placeholder="Search food..." onkeyup="searchFood()">
+</div>
+
+</div>
+
+<div class="info">
+⭐ 4.5 Rating | 🕒 Open 9 AM – 10 PM
+<br>
+<a href="tel:9101087909">
+<button style="background:#28a745;color:white;border:none;padding:8px 15px;border-radius:6px;margin-top:5px">
+Call Now
+</button>
+</a>
+</div>
+
+<div class="categories">
+
+<button onclick="filterCategory('All')">All</button> <button onclick="filterCategory('Breakfast Specials')">Breakfast Specials</button> <button onclick="filterCategory('Meals @ Tifin')">Meals @ Tifin</button> <button onclick="filterCategory('Snacks')">Snacks</button>
+
+</div>
+
+<div class="container" id="menu"></div>
+
+<div class="cart">
+
+<input id="name" placeholder="Your Name"><br> <input id="address" placeholder="Delivery Address"><br>
+
+<p style="color:red;font-size:13px">Minimum order ₹150</p>
+
+<div id="orderList" class="order-list"></div>
+
+<hr>
+
+Subtotal ₹<span id="total">0</span><br>
+Delivery ₹<span id="delivery">20</span><br> <b>Grand Total ₹<span id="grandTotal">0</span></b>
+
+<br><br>
+
+<button onclick="checkout()">Order</button>
+
+</div>
+
+<div class="view-cart" onclick="toggleCart()">
+🛒 View Cart
+</div>
+
+<script>
+
+const menuData=[
+
+
+{name:"Masala Dosa",price:60,category:"Breakfast Specials",img:"images/mdosa2.jpg"},
+{name:"Plane Dosa",price:60,category:"Breakfast Specials",img:"images/pdosa2.jpeg"},
+{name:"Ghee Dosa",price:60,category:"Breakfast Specials",img:"images/gdosa.jpeg"},
+{name:"Idli",price:30,category:"Breakfast Specials",img:"images/idli.png"},
+
+{name:"Roti Sabji",price:60,category:"Breakfast Specials",img:"images/roti.jpeg"},
+{name:"Puri Sabji",price:60,category:"Breakfast Specials",img:"images/Puri.jpeg"},
+
+{name:"Yakhni Chicken Pulao",price:140,category:"Meals @ Tifin",img:"images/polou2.jpg"},
+{name:"Veg Pulao",price:100,category:"Meals @ Tifin",img:"images/Vpolou.jpeg"},
+{name:"Plane Pulao",price:100,category:"Meals @ Tifin",img:"images/planepulao.webp"},
+{name:"Basanti Pulao",price:100,category:"Meals @ Tifin",img:"images/ypulao.jpg"},
+
+{name:"Chicken Chawmin",price:100,category:"Snacks",img:"images/cchaw.webp"},
+{name:"Egg Chawmin",price:100,category:"Snacks",img:"images/dchaw.jpeg"},
+{name:"veg Chawmin",price:70,category:"Snacks",img:"images/vchaw.webp"},
+
+
+{name:"Chicken Roll",price:100,category:"Snacks",img:"images/chicroll.jpeg"},
+{name:"Egg Roll",price:80,category:"Snacks",img:"images/eggroll.jpeg"},
+{name:"Veg Roll",price:60,category:"Snacks",img:"images/vegroll.jpeg"},
+
+
+]
+
+let cart={}
+let total=0
+let delivery=20
+
+function render(data){
+
+let container=document.getElementById("menu")
+container.innerHTML=""
+
+data.forEach((food,i)=>{
+
+container.innerHTML+=`
+
+<div class="card">
+<img src="${food.img}">
+<div class="card-body">
+
+<div class="food">${food.name}</div>
+<div class="price">₹${food.price}</div>
+
+<div class="controls">
+<button onclick="add(${i})">Add</button>
+</div>
+
+</div>
+</div>
+
+`
+
+})
+
+}
+
+function filterCategory(cat){
+
+if(cat=="All"){
+render(menuData)
+}else{
+render(menuData.filter(x=>x.category==cat))
+}
+
+}
+
+function add(i){
+
+let item=menuData[i]
+cart[item.name]=(cart[item.name]||0)+1
+
+updateCart()
+
+}
+
+function changeQty(name,price,delta){
+
+cart[name]+=delta
+
+if(cart[name]<=0){
+delete cart[name]
+}
+
+updateCart()
+
+}
+
+function updateCart(){
+
+let list=""
+total=0
+
+for(let item in cart){
+
+let qty=cart[item]
+let price=menuData.find(x=>x.name==item).price
+let itemTotal=price*qty
+
+total+=itemTotal
+
+list+=`
+
+<div style="display:flex;justify-content:space-between;margin:5px 0">
+
+<div>
+${item}<br>
+₹${price} × ${qty}
+</div>
+
+<div>
+<button onclick="changeQty('${item}',${price},-1)">-</button>
+${qty}
+<button onclick="changeQty('${item}',${price},1)">+</button>
+</div>
+
+</div>
+
+`
+
+}
+
+document.getElementById("orderList").innerHTML=list
+
+let deliveryFee = total>=300 ? 0 : delivery
+let grandTotal = total + deliveryFee
+
+document.getElementById("total").innerText = total
+document.getElementById("delivery").innerText = deliveryFee
+document.getElementById("grandTotal").innerText = grandTotal
+
+}
+
+function searchFood(){
+
+let text=document.getElementById("search").value.toLowerCase()
+
+render(menuData.filter(x=>x.name.toLowerCase().includes(text)))
+
+}
+
+function checkout(){
+
+if(total < 150){
+
+alert("Minimum order ₹150 required")
+return
+
+}
+
+let list=""
+
+for(let item in cart){
+list+=item+" ×"+cart[item]+"<br>"
+}
+
+document.getElementById("popupItems").innerHTML=list
+document.getElementById("orderPopup").style.display="flex"
+
+}
+
+function closePopup(){
+document.getElementById("orderPopup").style.display="none"
+}
+
+function confirmOrder(){
+
+let name=document.getElementById("name").value
+let address=document.getElementById("address").value
+
+let order=""
+
+for(let item in cart){
+order+=item+" x"+cart[item]+" , "
+}
+
+let deliveryFee = total>=300 ? 0 : delivery
+let grandTotal = total + deliveryFee
+
+window.open(
+"https://wa.me/919101087909?text=Order from "+name+" Address:"+address+" Items:"+order+" Total ₹"+grandTotal
+)
+
+closePopup()
+
+}
+
+function toggleCart(){
+
+let cartBox=document.querySelector(".cart")
+
+if(cartBox.style.display=="block"){
+cartBox.style.display="none"
+}else{
+cartBox.style.display="block"
+}
+
+}
+
+render(menuData)
+
+</script>
+
+<div id="orderPopup" class="popup">
+<div class="popup-box">
+
+<h3>Confirm Your Order</h3>
+
+<p id="popupItems"></p>
+
+<button onclick="confirmOrder()">Confirm Order</button><br><br>
+
+<button onclick="closePopup()">Cancel</button>
+
+</div>
+</div>
+
+<h3 style="text-align:center">Customer Feedback</h3>
+
+<textarea style="width:90%;margin:10px;padding:10px;border-radius:6px;border:1px solid #ccc"
+placeholder="Write your feedback..."></textarea>
+
+<br>
+
+<button style="background:#ff5a00;color:white;border:none;padding:10px 15px;border-radius:6px">
+Send Feedback
+</button>
+
+<br><br>
+
+<h3 style="text-align:center">Our Location</h3>
+
+<iframe
+width="100%"
+height="250"
+style="border:0"
+loading="lazy"
+src="https://maps.google.com/maps?q=Barbaruah%20Dibrugarh&t=&z=15&ie=UTF8&iwloc=&output=embed">
+</iframe>
+
+</body>
+</html>
